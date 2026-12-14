@@ -82,13 +82,13 @@ def aes_cbc_encrypt(data, key, iv):
     @returns {int[]}           encrypted data
     """
     expanded_key = key_expansion(key)
-    block_count = int(ceil(float(len(data)) / BLOCK_SIZE_BYTES))
+    padded_data = pkcs7_padding(data)
+    block_count = len(padded_data) // BLOCK_SIZE_BYTES
 
     encrypted_data = []
     previous_cipher_block = iv
     for i in range(block_count):
-        block = data[i * BLOCK_SIZE_BYTES: (i + 1) * BLOCK_SIZE_BYTES]
-        block = pkcs7_padding(block)
+        block = padded_data[i * BLOCK_SIZE_BYTES: (i + 1) * BLOCK_SIZE_BYTES]
         mixed_block = xor(block, previous_cipher_block)
 
         encrypted_block = aes_encrypt(mixed_block, expanded_key)
@@ -108,12 +108,12 @@ def aes_ecb_encrypt(data, key):
     @returns {int[]}           encrypted data
     """
     expanded_key = key_expansion(key)
-    block_count = int(ceil(float(len(data)) / BLOCK_SIZE_BYTES))
+    padded_data = pkcs7_padding(data)
+    block_count = len(padded_data) // BLOCK_SIZE_BYTES
 
     encrypted_data = []
     for i in range(block_count):
-        block = data[i * BLOCK_SIZE_BYTES: (i + 1) * BLOCK_SIZE_BYTES]
-        block = pkcs7_padding(block)
+        block = padded_data[i * BLOCK_SIZE_BYTES: (i + 1) * BLOCK_SIZE_BYTES]
 
         encrypted_block = aes_encrypt(block, expanded_key)
         encrypted_data += encrypted_block
